@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' {{BUNSEN_GATEWAY_URL}}; style-src 'self' {{BUNSEN_GATEWAY_URL}}; font-src 'self' {{BUNSEN_GATEWAY_URL}}; connect-src {{BUNSEN_GATEWAY_URL}} {{KEYCLOAK_URL}}; frame-src 'self' {{KEYCLOAK_URL}}; img-src 'self' data:; form-action 'self' {{KEYCLOAK_URL}}; base-uri 'self'; object-src 'none'">
+<title>Studio Rack Planner</title>
+<!-- Template: scripts/render-config.sh fills in {{…}} from environment variables (see README).
+     Bunsen SDK and theme styles, from the gateway.
+     The script must stay blocking: it sets the theme before first paint. -->
+<link rel="stylesheet" href="{{BUNSEN_GATEWAY_URL}}/sdk/v1.css">
+<script src="{{BUNSEN_GATEWAY_URL}}/sdk/v1.js"></script>
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+
+<div class="gate" id="gate-loading" role="status">
+  <p class="hint big">Loading…</p>
+</div>
+
+<div class="gate" id="gate-signin" hidden>
+  <section class="gate-card" aria-labelledby="signin-title">
+    <h1 id="signin-title">Studio Rack Planner</h1>
+    <p>Plan which gear goes in which rack. Sign in with your Bunsen account to see and edit your layouts.</p>
+    <p class="err" id="signin-err" role="alert"></p>
+    <div class="actions">
+      <button class="primary" id="btn-signin" type="button">Sign in</button>
+    </div>
+  </section>
+</div>
+
+<div class="wrap" id="app" hidden>
+  <div class="account">
+    <span class="who" id="user-name"></span>
+    <button id="btn-theme" type="button">Theme</button>
+    <button id="btn-signout" type="button">Sign out</button>
+  </div>
+
+  <header class="top">
+    <div class="brand">
+      <h1>Studio Rack Planner</h1>
+      <p id="summary"></p>
+    </div>
+    <div class="tools">
+      <button class="primary" id="btn-add-gear" type="button">+ Add gear</button>
+      <button id="btn-add-rack" type="button">+ Add rack</button>
+      <button id="btn-undo" type="button" title="Undo (Ctrl+Z)">Undo</button>
+      <button id="btn-io" type="button">Export / import</button>
+      <button id="btn-clear" class="danger" type="button">Clear all</button>
+    </div>
+  </header>
+
+  <div class="layoutbar">
+    <label class="label" for="layout-select">Layout</label>
+    <select id="layout-select"></select>
+    <span class="badge" id="layout-role" hidden></span>
+    <button id="btn-rename" type="button">Rename</button>
+    <button id="btn-share" type="button">Share</button>
+    <button id="btn-new-layout" type="button">New layout</button>
+    <button id="btn-delete-layout" class="danger" type="button">Delete layout</button>
+    <span class="spacer"></span>
+    <span class="save-status" id="save-status" role="status" aria-live="polite"></span>
+  </div>
+
+  <div class="notice" id="session-note" hidden>
+    <span>You've been signed out, so changes can't be saved. Sign in again to keep working.</span>
+    <button id="btn-resignin" type="button">Sign in again</button>
+  </div>
+
+  <div class="notice" id="readonly-note" hidden>
+    <span>This layout is shared with you to view. You can look and export it, but not change it.</span>
+  </div>
+
+  <div class="notice" id="example-note" hidden>
+    <span>This is example gear so you can see how it works. Rename or delete it, or start fresh.</span>
+    <button id="btn-start-fresh" type="button">Start with an empty rack</button>
+    <button id="btn-keep" type="button">Keep examples</button>
+  </div>
+
+  <div class="layout">
+    <aside class="bench">
+      <div class="bench-head">
+        <h2 class="label">Unracked gear</h2>
+        <span class="sub" id="pool-sub"></span>
+      </div>
+      <div class="pool" id="pool" data-drop="pool"></div>
+      <p class="hint" id="drag-hint">Drag faceplates between here and the racks. Click one to edit it. With a unit focused, <kbd>Alt</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd> moves it.</p>
+    </aside>
+    <section class="racks" id="racks" aria-label="Racks"></section>
+  </div>
+</div>
+
+</body>
+</html>
